@@ -211,7 +211,7 @@ dura la riserva.
 |---|---|---|---|
 | Volume di terriccio | Proporzionale sulla riserva in litri, non sull'ET | | `geometria_vaso.terriccio_del_vaso()`, altrimenti `pot_volume_l` |
 | Diametro, larghezza, forma | L'area della bocca, quadratica nel diametro: converte i millimetri in litri e fa da denominatore alla copertura | | `pot_diameter_cm`, `pot_width_cm`, `pot_shape` |
-| Profondità attiva | Proporzionale sulla riserva utile | 1,0 | non passato: vale il default |
+| Profondità attiva | La parte del substrato non occupata dallo strato drenante: proporzionale sulla riserva utile | 1,0 | non passato, ed è giusto: `terriccio_del_vaso()` toglie già il drenaggio dai litri |
 | Esposizione alla pioggia | Proporzionale sulla pioggia che entra | 0 in casa; altrimenti il campo, o 1,0 | `rainfall_exposure`, `location` |
 | Sottovaso | Una seconda riserva, con risalita capillare ed evaporazione propria | spento | sempre `None` |
 | Limiti del bilancio | Sopra `θ_FC × profondità` l'acqua drena; a `θ_PWP × profondità` il flusso si ferma | allerta a `(θ_FC − RAW) × profondità` | derivati da substrato e specie |
@@ -223,8 +223,10 @@ dura la riserva.
   errore del 10 % sulla misura vale circa il 20 % sul consumo.
 - **Il sottovaso è modellato in fitosim e spento in The Pot.** Un vaso che
   lo ha davvero tiene una riserva che il modello non vede.
-- **La profondità attiva resta al default.** The Pot non la passa: tutta
-  l'altezza del substrato conta come esplorata dalle radici.
+- **La profondità attiva resta al default, a ragione.** È lo strato
+  drenante, non la profondità delle radici, e The Pot lo toglie già dai
+  litri di terriccio. Passarla lo conterebbe due volte. (Corretto il 1°
+  dicembre: la prima stesura parlava di radici.)
 
 La forma esatta della riduzione dell'evaporazione nel Kc duale e i fattori
 di tipologia sulla `p` non sono riportati qui con i loro numeri: stanno in

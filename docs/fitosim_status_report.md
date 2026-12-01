@@ -2,7 +2,21 @@ __fitosim — Status Report__
 
 *Stato dello sviluppo della libreria di simulazione FAO-56*
 
-*Maggio 2026 — Aggiornato a fine tappa 5 fascia 2 (chiusura fascia 2). In testa, gli aggiornamenti del 25 novembre, del 24 novembre, del 6 novembre, del 5 novembre, del 30 ottobre, del 25 ottobre, del 21 ottobre, del 29, del 22 e del 20 settembre 2026; il corpo del documento è la fotografia di maggio, lasciata com'era.*
+*Maggio 2026 — Aggiornato a fine tappa 5 fascia 2 (chiusura fascia 2). In testa, gli aggiornamenti del 1° dicembre, del 25 novembre, del 24 novembre, del 6 novembre, del 5 novembre, del 30 ottobre, del 25 ottobre, del 21 ottobre, del 29, del 22 e del 20 settembre 2026; il corpo del documento è la fotografia di maggio, lasciata com'era.*
+
+# Aggiornamento al 1° dicembre 2026 — il sottovaso è un serbatoio vero
+
+**Il sottovaso riceve il drenaggio degli eventi, e i sali con lui** (1° dicembre, versione 0.47.0; proposta e decisione in `docs/proposta_sottovaso.md`). The Pot vuole accendere il sottovaso per i vasi in cui l'acqua resta, e ha trovato tre cose che glielo impedivano. Tutte e tre vere.
+
+**Il drenaggio degli eventi.** Il sottovaso lo riempiva solo il drenaggio del bilancio; quello di un'irrigazione o di una pioggia usciva dal vaso e non andava da nessuna parte. Ora entra fino all'orlo e il resto trabocca, con una funzione sola per le due strade.
+
+**I sali.** Decisione S1: il sottovaso ha la sua massa di sali e i suoi tre serbatoi di nutrienti. Il drenaggio ce li porta, la risalita li riporta nel vaso con l'acqua, l'evaporazione li concentra, il trabocco li porta via in proporzione. Con la sola acqua il sottovaso avrebbe dilavato il vaso: in sessanta giorni di prova l'EC scendeva da 3,98 a 2,42, e coi sali sale a 5,22 con la massa conservata.
+
+**Il giorno a tratti.** Decisione T1: i passi a blocchi accettano `whole_day=False`, cioè blocchi contigui che non coprono il giorno. Chi spezza il giorno a ogni fatto non ha più bisogno di blocchi di riempimento a ET₀ zero, che facevano risalire un giorno d'acqua in più per ogni tratto.
+
+**Quello che resta aperto**: i due coefficienti 0,4 della risalita e dell'evaporazione non hanno una fonte, e il modulo ora lo dice; il fondo saturo (θ sopra la capacità di campo col sottovaso pieno), che è la decisione su θ_s rimandata con `science/retention.py`; il drenaggio della strada senza chimica, che non porta sali.
+
+**I numeri.** 1 166 test (16 nuovi); nessuno dei 1 150 di prima ha cambiato un numero, perché senza sottovaso il modello è lo stesso.
 
 # Aggiornamento al 25 novembre 2026 — fitosim è il motore
 

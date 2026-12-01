@@ -154,11 +154,15 @@ class BalanceBlock:
         return self.start_hour + self.hours
 
 
-def validate_block_tiling(blocks: Sequence[BalanceBlock]) -> None:
-    """I blocchi coprono il giorno intero, contigui, da 0 a 24: altrimenti ValueError."""
+def validate_block_tiling(blocks: Sequence[BalanceBlock], *, whole_day: bool = True) -> None:
+    """
+    I blocchi coprono il giorno intero, contigui, da 0 a 24: altrimenti
+    ValueError. Con `whole_day=False` sono un tratto del giorno: contigui
+    e dentro 0–24, senza doverlo coprire.
+    """
     if not blocks:
         raise ValueError("Il giorno a blocchi ha bisogno di almeno un blocco.")
-    if blocks[0].start_hour != 0:
+    if whole_day and blocks[0].start_hour != 0:
         raise ValueError(f"Il primo blocco deve iniziare a 0, non a {blocks[0].start_hour}.")
     for prev, nxt in pairwise(blocks):
         if nxt.start_hour != prev.end_hour:
@@ -166,8 +170,12 @@ def validate_block_tiling(blocks: Sequence[BalanceBlock]) -> None:
                 f"Buco o sovrapposizione fra i blocchi: [{prev.start_hour}, "
                 f"{prev.end_hour}) e [{nxt.start_hour}, {nxt.end_hour})."
             )
-    if blocks[-1].end_hour != 24:
+    if whole_day and blocks[-1].end_hour != 24:
         raise ValueError(f"L'ultimo blocco deve finire a 24, non a {blocks[-1].end_hour}.")
+    if blocks[0].start_hour < 0 or blocks[-1].end_hour > 24:
+        raise ValueError(
+            f"I blocchi escono dal giorno: da {blocks[0].start_hour} a {blocks[-1].end_hour}."
+        )
 
 
 @dataclass(frozen=True)

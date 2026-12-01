@@ -413,6 +413,14 @@ class FertigationResult:
         Per gli eventi di fertirrigazione manuale tramite
         `apply_fertigation_step` restano None, perché il giardiniere
         innaffia direttamente sul vaso e non c'è intercezione.
+    saucer_in_mm, saucer_overflow_mm : float
+        Del drenaggio dell'evento, quanto è rimasto nel sottovaso e
+        quanto è traboccato oltre l'orlo, in mm sulla bocca del vaso.
+        Zero tutti e due senza sottovaso.
+    saucer_salt_in_meq, saucer_salt_overflow_meq : float
+        I sali che il drenaggio ha portato nel sottovaso, e quelli che
+        il trabocco ha portato via (alla concentrazione del sottovaso
+        dopo il mescolamento).
     """
 
     event_date: date
@@ -434,6 +442,11 @@ class FertigationResult:
     # Solo per eventi di pioggia naturale; None per fertirrigazioni.
     volume_intercepted_l: float | None = None
     volume_intercepted_mm: float | None = None
+    # Il destino del drenaggio quando c'è il sottovaso (0.47.0).
+    saucer_in_mm: float = 0.0
+    saucer_overflow_mm: float = 0.0
+    saucer_salt_in_meq: float = 0.0
+    saucer_salt_overflow_meq: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -646,6 +659,15 @@ class Pot:
     saucer_state_mm: float = 0.0
     saucer_capillary_rate: float = 0.4
     saucer_evap_coef: float = 0.4
+    # Il sottovaso è un secondo serbatoio anche per la chimica (0.47.0):
+    # il drenaggio ci porta i sali e i nutrienti che ha tolto al vaso,
+    # la risalita li riporta su con l'acqua, l'evaporazione li
+    # concentra, il trabocco li porta via in proporzione. Sono stato
+    # del vaso come `saucer_state_mm`: chi salva quello salva questi.
+    saucer_salt_mass_meq: float = 0.0
+    saucer_nutrient_n_mg: float = 0.0
+    saucer_nutrient_p_mg: float = 0.0
+    saucer_nutrient_k_mg: float = 0.0
     # ----- Stato del dual-Kc (FAO-56 cap. 7) -----
     # Cumulative depletion dello strato superficiale del substrato in mm.
     # Cresce giorno per giorno con l'evaporazione superficiale e si
@@ -891,6 +913,15 @@ class Pot:
                     f"Vaso '{self.label}': saucer_evap_coef deve "
                     f"essere ≥ 0 (ricevuto {self.saucer_evap_coef})."
                 )
+        for name in (
+            "saucer_salt_mass_meq", "saucer_nutrient_n_mg",
+            "saucer_nutrient_p_mg", "saucer_nutrient_k_mg",
+        ):
+            if getattr(self, name) < 0:
+                raise ValueError(
+                    f"Vaso '{self.label}': {name} non può essere "
+                    f"negativo (ricevuto {getattr(self, name)})."
+                )
         # Inizializzazione automatica dello stato a capacità di campo
         # se l'utente non ha fornito un valore esplicito (sentinella -1).
         # Usiamo questa sentinella invece di Optional[float]/None per
@@ -1123,6 +1154,75 @@ class Pot:
         self.nutrient_k_mg = coherent.k_mg
 
     _set_nutrient_pools = set_nutrient_pools
+
+    # ----- Il sottovaso come serbatoio di sali -----
+
+    @property
+    def saucer_nutrient_pools(self) -> NutrientAmounts:
+        """I tre serbatoi del sottovaso, in milligrammi."""
+        return NutrientAmounts(
+            self.saucer_nutrient_n_mg, self.saucer_nutrient_p_mg, self.saucer_nutrient_k_mg,
+        )
+
+    def _set_saucer_nutrient_pools(self, pools: NutrientAmounts) -> None:
+        coherent = clamp_to_salts(pools, self.saucer_salt_mass_meq)
+        self.saucer_nutrient_n_mg = coherent.n_mg
+        self.saucer_nutrient_p_mg = coherent.p_mg
+        self.saucer_nutrient_k_mg = coherent.k_mg
+
+    def _drain_into_saucer(
+        self,
+        water_mm: float,
+        salt_meq: float = 0.0,
+        nutrients: NutrientAmounts = ZERO,
+    ) -> tuple[float, float, float]:
+        """
+        Il drenaggio del vaso entra nel sottovaso: fino all'orlo, e il
+        resto trabocca ed è perso. È la stessa regola per il drenaggio
+        del bilancio e per quello di un evento (irrigazione, pioggia).
+
+        I sali e i nutrienti del drenaggio si mescolano a quelli già
+        nel sottovaso; il trabocco esce alla concentrazione della
+        miscela (mescolamento completo: una semplificazione dichiarata
+        in `docs/proposta_sottovaso.md`). Ritorna (mm rimasti nel
+        sottovaso, mm traboccati, sali traboccati in meq); tre zeri
+        senza sottovaso.
+        """
+        capacity_mm = self.saucer_capacity_mm
+        if capacity_mm is None:
+            return 0.0, 0.0, 0.0
+        water = self.saucer_state_mm + water_mm
+        salts = self.saucer_salt_mass_meq + salt_meq
+        pools = self.saucer_nutrient_pools.plus(nutrients)
+        overflow_mm = max(0.0, water - capacity_mm)
+        salt_overflow_meq = 0.0
+        if overflow_mm > 0:
+            fraction = overflow_mm / water
+            salt_overflow_meq = salts * fraction
+            salts -= salt_overflow_meq
+            pools = pools.scaled(1.0 - fraction)
+        self.saucer_state_mm = min(capacity_mm, water)
+        self.saucer_salt_mass_meq = salts
+        self._set_saucer_nutrient_pools(pools)
+        return water_mm - overflow_mm, overflow_mm, salt_overflow_meq
+
+    def _rise_from_saucer(self, saucer_water_mm: float, capillary_in_mm: float) -> None:
+        """
+        La risalita porta nel vaso i sali e i nutrienti del sottovaso,
+        nella proporzione dell'acqua che sale: `capillary_in_mm` su
+        `saucer_water_mm`, l'acqua che c'era un attimo prima. Il pH non
+        si muove: quell'acqua era soluzione del substrato.
+        """
+        if capillary_in_mm <= 0 or saucer_water_mm <= 0:
+            return
+        fraction = min(1.0, capillary_in_mm / saucer_water_mm)
+        salts_up = self.saucer_salt_mass_meq * fraction
+        pools_up = self.saucer_nutrient_pools.scaled(fraction)
+        remaining = self.saucer_nutrient_pools.minus(pools_up)
+        self.saucer_salt_mass_meq -= salts_up
+        self._set_saucer_nutrient_pools(remaining)
+        self.salt_mass_meq += salts_up
+        self._set_nutrient_pools(self.nutrient_pools.plus(pools_up))
 
     @property
     def fc_water_volume_l(self) -> float:
@@ -1648,6 +1748,7 @@ class Pot:
                 deficit_mm=deficit,
                 rate=capillary_rate,
             )
+            self._rise_from_saucer(self.saucer_state_mm, capillary_in)
             self.saucer_state_mm -= capillary_in
 
         # === Passo 3: bilancio standard del vaso ===
@@ -1700,16 +1801,12 @@ class Pot:
             et_c_mm = et_actual
 
         # === Passi 4-5: il drenaggio finisce nel sottovaso ===
+        # Il drenaggio in eccesso entra nel piattino, fino al limite di
+        # capacità; l'eccesso trabocca ed è perso, con la sua parte dei
+        # sali del sottovaso. Questo drenaggio non porta sali suoi: la
+        # strada dell'acqua come semplice input non ha chimica.
         if has_saucer:
-            # Il drenaggio in eccesso entra nel piattino, fino al limite
-            # di capacità. L'eccesso oltre capacità trabocca ed è
-            # perso definitivamente (non torna nel modello).
-            capacity_mm = self.saucer_capacity_mm
-            assert capacity_mm is not None  # è la definizione di `has_saucer`
-            self.saucer_state_mm = min(
-                capacity_mm,
-                self.saucer_state_mm + result.drainage,
-            )
+            self._drain_into_saucer(result.drainage)
 
         # === Passo 6: aggiornamento di De per il dual-Kc ===
         # Se il dual-Kc è attivo, aggiorniamo la cumulative depletion
@@ -2753,12 +2850,21 @@ class Pot:
         added = nutrients_mg_per_l.scaled(volume_l) if nutrients_mg_per_l is not None else ZERO
         pools = self.nutrient_pools.plus(added)
         total_before_drain = salt_before + chemistry_result.salt_mass_added_meq
+        drained_pools = ZERO
         if chemistry_result.salt_mass_drained_meq > 0 and total_before_drain > 0:
             drained_fraction = min(
                 1.0, chemistry_result.salt_mass_drained_meq / total_before_drain,
             )
-            pools = pools.minus(leached(pools, drained_fraction))
+            drained_pools = leached(pools, drained_fraction)
+            pools = pools.minus(drained_pools)
         self._set_nutrient_pools(pools)
+
+        # Il drenaggio dell'evento non sparisce: col sottovaso ci entra,
+        # con i sali e i nutrienti che ha tolto al vaso.
+        has_saucer = self.saucer_capacity_mm is not None
+        saucer_in_mm, saucer_overflow_mm, saucer_salt_overflow_meq = self._drain_into_saucer(
+            drainage_mm, chemistry_result.salt_mass_drained_meq, drained_pools,
+        )
 
         return FertigationResult(
             event_date=current_date,
@@ -2775,6 +2881,12 @@ class Pot:
             ph_before=ph_before,
             ph_after=chemistry_result.ph_after,
             ph_delta=chemistry_result.ph_delta,
+            saucer_in_mm=saucer_in_mm,
+            saucer_overflow_mm=saucer_overflow_mm,
+            saucer_salt_in_meq=(
+                chemistry_result.salt_mass_drained_meq if has_saucer else 0.0
+            ),
+            saucer_salt_overflow_meq=saucer_salt_overflow_meq,
         )
 
     def apply_rainfall_step(
@@ -3105,6 +3217,8 @@ class Pot:
         current_date: date,
         t_mean_c: float | None = None,
         dli_mol_m2_day: float | None = None,
+        *,
+        whole_day: bool = True,
     ) -> BlocksStepResult:
         """
         Un giorno di bilancio idrico a blocchi: per ogni blocco il
@@ -3117,14 +3231,17 @@ class Pot:
         di un solo blocco di 24 ore: `apply_balance_blocks([BalanceBlock(
         0, 24, et_0_mm, water_input_mm)])` dà esattamente il suo
         risultato. I blocchi devono coprire il giorno, contigui, da 0 a
-        24 (`validate_block_tiling`).
+        24 (`validate_block_tiling`). Con `whole_day=False` basta che
+        siano contigui dentro il giorno: è un tratto, per chi spezza il
+        giorno a ogni fatto. Il giorno intero e gli stessi blocchi dati
+        in più tratti lasciano lo stesso vaso e lo stesso sottovaso.
 
         Ritorna un `BlocksStepResult`: la traccia per blocco, il
         bilancio del giorno nella forma di sempre, i totali, e
         `alert_hour` — la fine del primo blocco in cui l'acqua è scesa
         sotto la soglia della specie, None se non è successo (D9).
         """
-        validate_block_tiling(blocks)
+        validate_block_tiling(blocks, whole_day=whole_day)
         result, _rain, _fertigations = self._run_blocks(
             blocks, current_date, t_mean_c=t_mean_c, dli_mol_m2_day=dli_mol_m2_day,
         )
@@ -3139,6 +3256,7 @@ class Pot:
         fertigations: Sequence[BlockFertigation] = (),
         t_mean_c: float | None = None,
         dli_mol_m2_day: float | None = None,
+        whole_day: bool = True,
     ) -> FullBlocksStepResult:
         """
         Il fratello a blocchi di `apply_step`: gli eventi alla loro ora.
@@ -3149,8 +3267,13 @@ class Pot:
         eventi «del mattino» entrano prima dell'ET del giorno —, con la
         chimica di quel momento: un litro alle 20 trova il vaso più
         asciutto che alle 8 e drena meno.
+
+        Con `whole_day=False` i blocchi sono un tratto del giorno
+        (contigui, dentro 0–24): gli eventi di un'ora fuori dal tratto
+        non si applicano, così chi passa gli eventi del giorno a ogni
+        tratto li vede entrare una volta sola.
         """
-        validate_block_tiling(blocks)
+        validate_block_tiling(blocks, whole_day=whole_day)
         rain = dict(rainfall_l_by_hour or {})
         for hour, litres in rain.items():
             if not 0 <= hour < 24:
@@ -3314,9 +3437,12 @@ class Pot:
         rain_results: list[FertigationResult] = []
         fertigation_results: list[FertigationResult] = []
         total_et_c = total_soil_evap = total_transpiration = total_drainage = 0.0
-        # L'ora dell'allerta (D9): 0 se il giorno comincia già sotto la
-        # soglia, altrimenti la fine del primo blocco che la passa.
-        alert_hour: int | None = 0 if self.state_mm < self.alert_mm else None
+        # L'ora dell'allerta (D9): l'inizio (0, per il giorno intero) se
+        # si comincia già sotto la soglia, altrimenti la fine del primo
+        # blocco che la passa.
+        alert_hour: int | None = (
+            blocks[0].start_hour if self.state_mm < self.alert_mm else None
+        )
 
         for block in blocks:
             for hour in sorted(rain):

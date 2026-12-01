@@ -59,7 +59,10 @@ vaso, e composte ortogonalmente: il modulo di dominio le chiama in
 sequenza nel passo giornaliero del bilancio.
 """
 
-# Valori di default tarati per condizioni domestiche tipiche.
+# Valori di partenza, NON misurati: né i due 0.4 né gli intervalli
+# citati sotto hanno una fonte. Vanno tarati sul sottovaso pesato dal
+# lisimetro (quarta cella); fino ad allora ogni numero di un vaso col
+# sottovaso porta questa incertezza.
 DEFAULT_CAPILLARY_RATE = 0.4
 """
 Frazione del deficit colmata in un giorno se il sottovoto ha acqua a
