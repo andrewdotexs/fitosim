@@ -177,6 +177,30 @@ riga e chiude una deviazione.
   momento. Il confronto fra sonda e modello resta sull'EC del momento:
   K1 non lo tocca.
 
+## 8-bis. Le allerte (deciso e fatto il 3 dicembre, 0.49.0)
+
+La seconda domanda del §8 ha avuto risposta: sì, le tre allerte sull'EC
+confrontavano l'EC del momento con le soglie PourThru.
+
+- `check_ec_too_high` poteva scattare per un vaso asciutto.
+- `check_ec_too_low` e `check_fertilization_due` potevano sparire mentre
+  il vaso si asciugava, e ricomparire dopo l'annaffiatura.
+
+Andrew ha scelto di portarle tutte e tre all'EC a capacità di campo, la
+stessa del Kn. Il messaggio dell'allerta ora dice «EC a vaso pieno».
+
+Sui vasi veri del 3 dicembre cambiano due avvisi, salvo quelli che The
+Pot già tace per i vasi con un piano di concimazione:
+
+| Vaso | EC ora | EC a CC | Prima | Dopo |
+|---|---:|---:|---|---|
+| Fiore di cera (min 1,0) | 2,13 | 0,95 | nessuno | da concimare |
+| Stella di Natale (min 1,0) | 0,78 | 0,69 | da concimare | EC troppo bassa |
+
+The Pot usa le tre regole in `services/avvisi_sali.py` e accanto mostra
+`ec_substrate_mscm`, l'EC del momento: dopo questa modifica il numero
+mostrato e la regola guardano due grandezze diverse. Va allineato di là.
+
 ## 9. Due cose trovate nello stesso giro
 
 - `science/nutrition.py` attribuisce alla tab. 23 della FAO-56 pomodoro

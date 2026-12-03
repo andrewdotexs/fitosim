@@ -215,9 +215,11 @@ class TestRuleEcTooHigh(unittest.TestCase):
     def test_no_alert_in_optimal_range(self):
         # EC nel range ottimale 1.0-1.6: no allerta.
         # state_mm=25, water_volume=0.6362 L.
-        # Voglio EC=1.3: salt = 1.3 * 0.6362 * 10 = 8.27
-        pot = _make_pot(state_mm=25.0, salt_mass_meq=8.27)
-        ec = pot.ec_substrate_mscm
+        # Voglio EC=1.3 a vaso pieno: è lì che la regola guarda
+        # (K1, 2026-12-03); il vaso è a 25 mm, mezzo asciutto.
+        pot = _make_pot(state_mm=25.0)
+        pot.salt_mass_meq = 1.3 * 10.0 * pot.fc_water_volume_l
+        ec = pot.ec_at_field_capacity_mscm
         self.assertGreater(ec, 1.0)
         self.assertLess(ec, 1.6)
         result = check_ec_too_high(pot, date(2026, 5, 15))
@@ -225,9 +227,11 @@ class TestRuleEcTooHigh(unittest.TestCase):
 
     def test_warning_when_moderately_high(self):
         # EC tra max+0.5 e max+1.5: warning. Range 2.1-3.1.
-        # Voglio EC=2.5: salt = 2.5 * 0.6362 * 10 = 15.91
-        pot = _make_pot(state_mm=25.0, salt_mass_meq=15.91)
-        ec = pot.ec_substrate_mscm
+        # Voglio EC=2.5 a vaso pieno: è lì che la regola guarda
+        # (K1, 2026-12-03); il vaso è a 25 mm, mezzo asciutto.
+        pot = _make_pot(state_mm=25.0)
+        pot.salt_mass_meq = 2.5 * 10.0 * pot.fc_water_volume_l
+        ec = pot.ec_at_field_capacity_mscm
         self.assertGreater(ec, 2.1)
         self.assertLess(ec, 3.1)
         result = check_ec_too_high(pot, date(2026, 5, 15))
@@ -236,9 +240,11 @@ class TestRuleEcTooHigh(unittest.TestCase):
 
     def test_critical_when_severely_high(self):
         # EC > max+1.5 = 3.1: critical.
-        # Voglio EC=5: salt = 5 * 0.6362 * 10 = 31.81
-        pot = _make_pot(state_mm=25.0, salt_mass_meq=31.81)
-        ec = pot.ec_substrate_mscm
+        # Voglio EC=5 a vaso pieno: è lì che la regola guarda
+        # (K1, 2026-12-03); il vaso è a 25 mm, mezzo asciutto.
+        pot = _make_pot(state_mm=25.0)
+        pot.salt_mass_meq = 5 * 10.0 * pot.fc_water_volume_l
+        ec = pot.ec_at_field_capacity_mscm
         self.assertGreater(ec, 3.1)
         result = check_ec_too_high(pot, date(2026, 5, 15))
         self.assertIsNotNone(result)
@@ -260,18 +266,22 @@ class TestRuleEcTooLow(unittest.TestCase):
     def test_no_alert_when_above_threshold(self):
         # EC tra ec_min*0.7 e ec_min: scatta fertilization_due ma
         # NON ec_too_low.
-        # Voglio EC=0.85: salt = 0.85 * 0.6362 * 10 = 5.41
-        pot = _make_pot(state_mm=25.0, salt_mass_meq=5.41)
-        ec = pot.ec_substrate_mscm
+        # Voglio EC=0.85 a vaso pieno: è lì che la regola guarda
+        # (K1, 2026-12-03); il vaso è a 25 mm, mezzo asciutto.
+        pot = _make_pot(state_mm=25.0)
+        pot.salt_mass_meq = 0.85 * 10.0 * pot.fc_water_volume_l
+        ec = pot.ec_at_field_capacity_mscm
         self.assertGreaterEqual(ec, 0.7)
         result = check_ec_too_low(pot, date(2026, 5, 15))
         self.assertIsNone(result)
 
     def test_warning_when_below_threshold(self):
         # EC < ec_min*0.7 = 0.7 mS/cm.
-        # Voglio EC=0.4: salt = 0.4 * 0.6362 * 10 = 2.55
-        pot = _make_pot(state_mm=25.0, salt_mass_meq=2.55)
-        ec = pot.ec_substrate_mscm
+        # Voglio EC=0.4 a vaso pieno: è lì che la regola guarda
+        # (K1, 2026-12-03); il vaso è a 25 mm, mezzo asciutto.
+        pot = _make_pot(state_mm=25.0)
+        pot.salt_mass_meq = 0.4 * 10.0 * pot.fc_water_volume_l
+        ec = pot.ec_at_field_capacity_mscm
         self.assertLess(ec, 0.7)
         result = check_ec_too_low(pot, date(2026, 5, 15))
         self.assertIsNotNone(result)
@@ -283,9 +293,11 @@ class TestRuleFertilizationDue(unittest.TestCase):
 
     def test_alert_when_in_fertilization_window(self):
         # ec_min*0.7 ≤ EC < ec_min: scatta fertilization_due con info.
-        # Voglio EC=0.85: salt = 0.85 * 0.6362 * 10 = 5.41
-        pot = _make_pot(state_mm=25.0, salt_mass_meq=5.41)
-        ec = pot.ec_substrate_mscm
+        # Voglio EC=0.85 a vaso pieno: è lì che la regola guarda
+        # (K1, 2026-12-03); il vaso è a 25 mm, mezzo asciutto.
+        pot = _make_pot(state_mm=25.0)
+        pot.salt_mass_meq = 0.85 * 10.0 * pot.fc_water_volume_l
+        ec = pot.ec_at_field_capacity_mscm
         self.assertGreaterEqual(ec, 0.7)
         self.assertLess(ec, 1.0)
         result = check_fertilization_due(pot, date(2026, 5, 15))
@@ -295,8 +307,9 @@ class TestRuleFertilizationDue(unittest.TestCase):
 
     def test_no_alert_when_above_min(self):
         # EC ≥ ec_min: no allerta fertilization_due (nutrizione ok).
-        pot = _make_pot(state_mm=25.0, salt_mass_meq=8.27)
-        ec = pot.ec_substrate_mscm
+        pot = _make_pot(state_mm=25.0)
+        pot.salt_mass_meq = 1.3 * 10.0 * pot.fc_water_volume_l
+        ec = pot.ec_at_field_capacity_mscm
         self.assertGreaterEqual(ec, 1.0)
         result = check_fertilization_due(pot, date(2026, 5, 15))
         self.assertIsNone(result)
@@ -411,6 +424,40 @@ class TestAllRules(unittest.TestCase):
         self.assertIn(AlertCategory.IRRIGATION_NEEDED, categories)
         self.assertIn(AlertCategory.EC_TOO_HIGH, categories)
         self.assertIn(AlertCategory.PH_OUT_OF_RANGE, categories)
+
+
+
+class TestEcAlertsLookAtFieldCapacity(unittest.TestCase):
+    """Le allerte sui sali non si muovono mentre il vaso si asciuga."""
+
+    def test_a_dry_pot_is_not_too_salty(self):
+        # A vaso pieno 1.5 (dentro 1.0-1.6); asciutto, l'EC del momento
+        # supera max + 0.5 ma di sale non ne è entrato.
+        pot = _make_pot()
+        pot.salt_mass_meq = 1.5 * 10.0 * pot.fc_water_volume_l
+        pot.state_mm = pot.pwp_mm + 0.2 * (pot.fc_mm - pot.pwp_mm)
+        self.assertGreater(pot.ec_substrate_mscm, 2.1)
+        self.assertIsNone(check_ec_too_high(pot, date(2026, 5, 15)))
+
+    def test_a_dry_pot_still_asks_for_fertilizer(self):
+        # A vaso pieno 0.85 (sotto il minimo 1.0): asciutto, l'EC del
+        # momento rientra nel range, ma la pianta è scarica lo stesso.
+        pot = _make_pot()
+        pot.salt_mass_meq = 0.85 * 10.0 * pot.fc_water_volume_l
+        pot.state_mm = pot.pwp_mm + 0.2 * (pot.fc_mm - pot.pwp_mm)
+        self.assertGreater(pot.ec_substrate_mscm, 1.0)
+        self.assertIsNotNone(check_fertilization_due(pot, date(2026, 5, 15)))
+
+    def test_alerts_do_not_change_along_a_dry_down(self):
+        pot = _make_pot()
+        pot.salt_mass_meq = 0.5 * 10.0 * pot.fc_water_volume_l
+        day = date(2026, 5, 15)
+        first = check_ec_too_low(pot, day)
+        self.assertIsNotNone(first)
+        for _ in range(5):
+            pot.apply_balance_step(et_0_mm=4.0, water_input_mm=0.0, current_date=day)
+            self.assertIsNotNone(check_ec_too_low(pot, day))
+            self.assertIsNone(check_fertilization_due(pot, day))
 
 
 if __name__ == "__main__":

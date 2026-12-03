@@ -6,7 +6,7 @@ __fitosim — Status Report__
 
 # Aggiornamento al 3 dicembre 2026 — il Kn guarda il sale, non il secco
 
-**Il fattore salino usa l'EC riportata alla capacità di campo** (3 dicembre, versione 0.48.0; proposta e decisione in `docs/proposta_salinita.md`). Rileggendo la FAO-56 per confrontarla con un libro divulgativo sono emerse le condizioni che la fonte pone alle sue equazioni sulla salinità, e che il modulo non rispettava. La più pesante: le soglie del catalogo sono EC PourThru, misurate a vaso pieno, e il Kn le confrontava con l'EC del momento, che sale mentre il vaso si asciuga. Lo stress scattava per il secco. Ora il Kn usa i sali del vaso sull'acqua a capacità di campo (`Pot.ec_at_field_capacity_mscm`), e cambia solo quando i sali entrano o escono. `Pot.ec_substrate_mscm` resta l'EC del momento, quella della sonda e delle allerte.
+**Il fattore salino usa l'EC riportata alla capacità di campo** (3 dicembre, versioni 0.48.0 e 0.49.0; proposta e decisione in `docs/proposta_salinita.md`). Rileggendo la FAO-56 per confrontarla con un libro divulgativo sono emerse le condizioni che la fonte pone alle sue equazioni sulla salinità, e che il modulo non rispettava. La più pesante: le soglie del catalogo sono EC PourThru, misurate a vaso pieno, e il Kn le confrontava con l'EC del momento, che sale mentre il vaso si asciuga. Lo stress scattava per il secco. Ora il Kn usa i sali del vaso sull'acqua a capacità di campo (`Pot.ec_at_field_capacity_mscm`), e cambia solo quando i sali entrano o escono. `Pot.ec_substrate_mscm` resta l'EC del momento, quella della sonda e delle allerte.
 
 **Il pavimento passa da 0,3 a 0,5**: è il limite di validità che la FAO-56 dà alla sua retta (soglia + 50/b). Lo 0,3 non aveva una fonte.
 
@@ -14,9 +14,9 @@ __fitosim — Status Report__
 
 **Le citazioni.** Undici righe citavano un'equazione della FAO-56 col numero sbagliato: lo scalamento del Kcb con la copertura è la 98 e non la 76, lo stress salino è la 91 e non la 83. Corrette, senza toccare i calcoli.
 
-**Quello che resta dichiarato**: il Kn si applica a ogni passo e, nel coefficiente singolo, a tutto il Kc; la FAO-56 lo vuole stagionale e solo sul Kcb. Le allerte sull'EC usano ancora l'EC del momento: da guardare.
+**Quello che resta dichiarato**: il Kn si applica a ogni passo e, nel coefficiente singolo, a tutto il Kc; la FAO-56 lo vuole stagionale e solo sul Kcb. Le tre allerte sull'EC (`ec_too_high`, `ec_too_low`, `fertilization_due`) avevano lo stesso difetto del Kn e sono passate lo stesso giorno all'EC a capacità di campo (0.49.0): un vaso asciutto non sembra più troppo salato, e uno scarico non sembra nutrito finché non lo si annaffia.
 
-**I numeri.** 1 173 test (7 nuovi, 6 con il valore atteso aggiornato per il pavimento).
+**I numeri.** 1 176 test: 10 nuovi, 6 con il valore atteso aggiornato per il pavimento, 6 delle allerte riscritti sull'EC a vaso pieno.
 
 # Aggiornamento al 1° dicembre 2026 — il sottovaso è un serbatoio vero
 

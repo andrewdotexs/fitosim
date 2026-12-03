@@ -22,6 +22,19 @@ metodi per aggiungerle o toglierle. Chi le vuole applica le regole al
 vaso ogni volta che gli serve lo stato corrente del piano operativo —
 è quello che fa The Pot.
 
+Su quale EC (2026-12-03)
+------------------------
+
+Le tre regole sull'EC — ``check_ec_too_high``, ``check_ec_too_low``,
+``check_fertilization_due`` — guardano l'EC riportata alla capacità di
+campo (``Pot.ec_at_field_capacity_mscm``), la stessa del Kn. Le soglie
+del catalogo sono PourThru, misurate a vaso pieno; l'EC del momento
+sale mentre il vaso si asciuga, e con quella un vaso asciutto sembrava
+troppo salato e uno scarico sembrava nutrito finché non lo si
+annaffiava. Ora un'allerta sui sali cambia solo quando i sali entrano
+o escono. ``Pot.ec_substrate_mscm`` resta l'EC del momento, quella che
+una sonda nel vaso legge.
+
 Struttura del modulo
 --------------------
 
@@ -241,7 +254,7 @@ def check_ec_too_high(
     if pot.species.ec_optimal_max_mscm is None:
         return None
 
-    ec = pot.ec_substrate_mscm
+    ec = pot.ec_at_field_capacity_mscm
     threshold = pot.species.ec_optimal_max_mscm + 0.5
     if ec <= threshold:
         return None
@@ -251,7 +264,7 @@ def check_ec_too_high(
         severity = AlertSeverity.CRITICAL
         message = (
             f"EC del vaso '{pot.label}' criticamente alta "
-            f"(EC={ec:.2f} mS/cm, range ottimale "
+            f"(EC a vaso pieno={ec:.2f} mS/cm, range ottimale "
             f"{pot.species.ec_optimal_min_mscm}-"
             f"{pot.species.ec_optimal_max_mscm}). Stress osmotico "
             f"grave per la pianta."
@@ -260,7 +273,7 @@ def check_ec_too_high(
         severity = AlertSeverity.WARNING
         message = (
             f"EC del vaso '{pot.label}' sopra il range ottimale "
-            f"(EC={ec:.2f} mS/cm, max="
+            f"(EC a vaso pieno={ec:.2f} mS/cm, max="
             f"{pot.species.ec_optimal_max_mscm}). Da gestire entro "
             f"pochi giorni."
         )
@@ -297,7 +310,7 @@ def check_ec_too_low(
     if pot.species.ec_optimal_min_mscm is None:
         return None
 
-    ec = pot.ec_substrate_mscm
+    ec = pot.ec_at_field_capacity_mscm
     threshold = pot.species.ec_optimal_min_mscm * 0.7
     if ec >= threshold:
         return None
@@ -311,7 +324,7 @@ def check_ec_too_low(
         category=AlertCategory.EC_TOO_LOW,
         message=(
             f"EC del vaso '{pot.label}' sotto il range ottimale "
-            f"(EC={ec:.2f} mS/cm, min={pot.species.ec_optimal_min_mscm})."
+            f"(EC a vaso pieno={ec:.2f} mS/cm, min={pot.species.ec_optimal_min_mscm})."
             f" La pianta riceve pochi nutrienti."
         ),
         recommended_action=(
@@ -342,7 +355,7 @@ def check_fertilization_due(
     if pot.species.ec_optimal_min_mscm is None:
         return None
 
-    ec = pot.ec_substrate_mscm
+    ec = pot.ec_at_field_capacity_mscm
     lower = pot.species.ec_optimal_min_mscm * 0.7
     upper = pot.species.ec_optimal_min_mscm
     if ec < lower or ec >= upper:
@@ -357,7 +370,7 @@ def check_fertilization_due(
         category=AlertCategory.FERTILIZATION_DUE,
         message=(
             f"EC del vaso '{pot.label}' al limite inferiore del range "
-            f"ottimale (EC={ec:.2f} mS/cm, min="
+            f"ottimale (EC a vaso pieno={ec:.2f} mS/cm, min="
             f"{pot.species.ec_optimal_min_mscm}). Una fertirrigazione "
             f"sarebbe utile a breve."
         ),
