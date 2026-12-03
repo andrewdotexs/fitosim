@@ -592,7 +592,7 @@ class TestActiveDepthFraction(unittest.TestCase):
 #
 # Il sottovaso introduce un secondo serbatoio idrico accoppiato al
 # substrato del vaso. Verifichiamo che:
-#   - in assenza del sottovoto (default), il comportamento è identico
+#   - in assenza del sottovaso (default), il comportamento è identico
 #     al modello pre-estensione (regressione zero);
 #   - con il sottovaso, il drenaggio viene catturato invece che perso;
 #   - la risalita capillare nei giorni successivi reidrata il vaso;
@@ -609,7 +609,7 @@ class TestSaucerOptional(unittest.TestCase):
         self.assertIsNone(pot.saucer_capacity_mm)
 
     def test_no_saucer_step_identical_to_baseline(self):
-        # Test critico: un vaso senza sottovoto fa esattamente lo
+        # Test critico: un vaso senza sottovaso fa esattamente lo
         # stesso bilancio di prima dell'estensione. Confrontiamo il
         # risultato del passo con il calcolo manuale del water_balance.
         pot = _make_basil_pot(state_mm=25.0)
@@ -619,7 +619,7 @@ class TestSaucerOptional(unittest.TestCase):
             water_input_mm=2.0,
             current_date=eval_date,
         )
-        # Stato del piattino non deve mai cambiare quando il sottovoto
+        # Stato del piattino non deve mai cambiare quando il sottovaso
         # non è attivo (resta al default 0.0).
         self.assertEqual(pot.saucer_state_mm, 0.0)
         # Ricalcolo manuale equivalente.
@@ -683,7 +683,7 @@ class TestSaucerValidation(unittest.TestCase):
             )
 
     def test_zero_capacity_rejected(self):
-        # Una capacità di zero significa "nessun sottovoto"; in tal caso
+        # Una capacità di zero significa "nessun sottovaso"; in tal caso
         # la convenzione è impostare saucer_capacity_mm=None, non zero.
         with self.assertRaises(ValueError):
             Pot(
@@ -714,7 +714,7 @@ def _make_pot_with_saucer(
     saucer_state_mm: float = 0.0,
     state_mm: float = -1.0,
 ) -> Pot:
-    """Helper: vaso di basilico con sottovoto da 10 mm."""
+    """Helper: vaso di basilico con sottovaso da 10 mm."""
     return Pot(
         label="basil-saucer",
         species=BASIL,
@@ -737,9 +737,9 @@ class TestSaucerCapturesDrainage(unittest.TestCase):
 
     def test_overflow_irrigation_fills_saucer(self):
         # Vaso a FC; aggiungo 8 mm di pioggia: tutto va a drenaggio
-        # (perché sopra FC); il drenaggio viene catturato dal sottovoto.
+        # (perché sopra FC); il drenaggio viene catturato dal sottovaso.
         pot = _make_pot_with_saucer()
-        # Stato iniziale: vaso a FC (default), sottovoto vuoto.
+        # Stato iniziale: vaso a FC (default), sottovaso vuoto.
         initial_fc = pot.fc_mm
         eval_date = date(2026, 4, 15)
         # Saturo il vaso con un input molto grande.
@@ -749,7 +749,7 @@ class TestSaucerCapturesDrainage(unittest.TestCase):
         # Il vaso resta a FC (il surplus va a drenaggio).
         self.assertAlmostEqual(pot.state_mm, initial_fc, places=2)
         self.assertGreater(result.drainage, 0.0)
-        # Il sottovoto ora ha acqua, fino al limite della sua capacità.
+        # Il sottovaso ora ha acqua, fino al limite della sua capacità.
         self.assertGreater(pot.saucer_state_mm, 0.0)
         self.assertLessEqual(pot.saucer_state_mm, pot.saucer_capacity_mm)
 
@@ -824,13 +824,13 @@ class TestSaucerVsNoSaucer(unittest.TestCase):
         pot_no = _make_basil_pot()
         pot_yes = replace(
             pot_no,
-            label="con-sottovoto",
+            label="con-sottovaso",
             saucer_capacity_mm=10.0,
             saucer_state_mm=10.0,  # piattino già pieno (post-irrigazione)
         )
 
         # Simulo 14 giorni di asciugatura senza pioggia né irrigazione.
-        # Dopo questo periodo, il vaso con sottovoto deve avere uno
+        # Dopo questo periodo, il vaso con sottovaso deve avere uno
         # stato idrico maggiore (è stato "rifornito" dal piattino).
         et_0_daily = 4.0
         for d in range(14):

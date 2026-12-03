@@ -162,11 +162,25 @@ Per ciascuna: che cosa dice la fonte, che cosa fa fitosim, il verdetto.
 - **Libro.** Lo stesso secco fa più danni d'estate che d'inverno (95,
   143): va nello stesso verso, senza numeri.
 - **fitosim.** p costante, dichiarato in `science/substrate.py`.
-- **Verdetto: incerto.** La regola è della FAO, ma è tarata su una
-  riserva che finisce al punto di appassimento. In fitosim la riserva
-  finisce a −10 kPa, quindi il confronto è solo formale. In casa, con ETc
-  attorno a 1 mm, la regola alzerebbe p di 0,16. Da misurare prima di
-  proporre.
+- **Misurato il 3 dicembre**, vaso da 5,15 L, acqua all'allerta, 120
+  giorni. Giorni fra due annaffiature, con p costante e con la regola:
+
+| Caso | ETc | p 0,30 | p 0,50 | p 0,65 |
+|---|---:|---|---|---|
+| Casa d'inverno, ET₀ 1 mm | 0,9 | 13 → 20 (+50 %) | 20 → 30 (+50 %) | 30 → 40 (+33 %) |
+| Casa in primavera, ET₀ 2 mm | 1,8 | 6 → 9 (+46 %) | 11 → 13 (+22 %) | 13 → 17 (+29 %) |
+| Balcone mite, ET₀ 4 mm | 3,6 | 3 → 4 (+34 %) | 5 → 6 (+21 %) | 7 → 7 |
+| Balcone d'estate, ET₀ 6 mm | 6,0 | 2 → 2 | 3 → 3 | 4 → 4 |
+| Estate, chioma larga | 9,6 | 2 → 1 (−50 %) | 2 → 2 | 3 → 2 (−34 %) |
+
+- **Verdetto: non la propongo.** In casa la regola allunga l'intervallo
+  del 20–50 %, cioè ritarda l'allerta. Due motivi per lasciarla fuori.
+  La regola è tarata su una riserva che finisce al punto di appassimento,
+  mentre in fitosim finisce a −10 kPa: il confronto è formale. E dal 20
+  settembre (A2) p è un prior che si misura nell'asciugamento del vaso:
+  una p osservata porta già dentro la stagione in cui è stata misurata.
+  La regola resta utile come spiegazione, se una p misurata d'inverno
+  risulta più alta di una misurata d'estate.
 
 ### 3.5 La copertura della chioma: forma della 98, usata in altro modo
 
@@ -318,11 +332,11 @@ In ordine di utilità. **[D]** = serve un dato o una scelta di Andrew.
 | 4 | Capacità di contenitore per altezza, con `retention.py` | **[D]** aspetta le pesate dei lisimetri e una fonte per θ a saturazione |
 | 5 | Indicatore del lato umido: aria a vaso pieno | dopo la 4; **[D]** la soglia |
 | 6 | `few` e `E / few` nella forma duale | decisa (C + eq. 76), in coda: il ramo è spento in produzione |
-| 7 | Misurare la regola di p con la domanda | da fare, nessun dato richiesto |
+| 7 | Misurare la regola di p con la domanda | misurata il 3 dicembre: non la propongo (§3.4) |
 | 8 | Controllare la resistenza stomatica del catalogo: foglia o massa | da fare, in The Pot |
 | 9 | I valori di tab. 23 attribuiti alla FAO: 9,9 e 13 contro 9,0 e 12,0 | **[D]** correggere il commento o le pendenze |
 | 10 | Volume non colonizzato dopo il rinvaso | **[D]** serve una legge, o un prior dichiarato |
-| 11 | Refuso «sottovoto», 16 volte in `science/saucer.py` | banale |
+| 11 | Il refuso per «sottovaso», 16 volte in `science/saucer.py` e 11 nei test | fatta |
 | 12 | Un «buono» di luce da casa accanto a quello di serra | ricerca: Sugano 2024 |
 
 Per The Pot, da portare all'altra sessione:

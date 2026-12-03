@@ -184,7 +184,7 @@ class TestSaucerComposition(unittest.TestCase):
             saucer_after_evap, deficit_mm=10.0,
         )
         self.assertAlmostEqual(transfer, 4.0, places=6)
-        # Stato finale del sottovoto: 6 − 4 = 2 mm.
+        # Stato finale del sottovaso: 6 − 4 = 2 mm.
         saucer_final = saucer_after_evap - transfer
         self.assertAlmostEqual(saucer_final, 2.0, places=6)
 

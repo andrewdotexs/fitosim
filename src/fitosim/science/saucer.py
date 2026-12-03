@@ -19,7 +19,7 @@ asciutto, più "tira" l'acqua dal piattino.
 
 L'effetto operativo per il giardiniere è ben noto: una pianta con
 sottovaso richiede irrigazioni meno frequenti di una identica senza
-sottovoto, perché ogni irrigazione abbondante crea una piccola riserva
+sottovaso, perché ogni irrigazione abbondante crea una piccola riserva
 nel piattino che prolunga l'autonomia di uno o più giorni. Stimare
 quantitativamente questo effetto per un caso domestico tipico in
 assenza del sottovaso si tradurrebbe in una sovrastima del fabbisogno
@@ -33,7 +33,7 @@ Richards per il flusso capillare (sarebbe sproporzionato per il dominio
 del giardinaggio domestico). Adottiamo invece due funzioni pure che
 descrivono i due flussi giornalieri rilevanti:
 
-1. **Risalita capillare** dal sottovoto al substrato. Quantità
+1. **Risalita capillare** dal sottovaso al substrato. Quantità
    trasferita in un giorno proporzionale al **deficit** del substrato
    rispetto a capacità di campo, fino al massimo dell'acqua disponibile
    nel piattino. Formalmente:
@@ -44,7 +44,7 @@ descrivono i due flussi giornalieri rilevanti:
    esprime la rapidità del riequilibrio. Se il substrato è già a FC,
    non ci sono forze capillari nette e il trasferimento è zero.
 
-2. **Evaporazione del piattino**, perché l'acqua del sottovoto è
+2. **Evaporazione del piattino**, perché l'acqua del sottovaso è
    esposta all'aria e si comporta come un piccolo specchio d'acqua.
    Modellata come una frazione di ET₀:
 
@@ -65,9 +65,9 @@ sequenza nel passo giornaliero del bilancio.
 # sottovaso porta questa incertezza.
 DEFAULT_CAPILLARY_RATE = 0.4
 """
-Frazione del deficit colmata in un giorno se il sottovoto ha acqua a
+Frazione del deficit colmata in un giorno se il sottovaso ha acqua a
 sufficienza. Un valore di 0.4 dice "se il substrato è molto sotto FC,
-oggi il sottovoto colma il 40% del divario". Sensibile al substrato:
+oggi il sottovaso colma il 40% del divario". Sensibile al substrato:
 substrati molto capillari (cocco, torba fine) hanno valori più alti
 (0.5-0.6); substrati grossolani (mix con perlite) hanno valori più
 bassi (0.2-0.3).
@@ -76,10 +76,10 @@ bassi (0.2-0.3).
 DEFAULT_SAUCER_EVAP_COEF = 0.4
 """
 Coefficiente di evaporazione del piattino: frazione di ET₀ a cui il
-sottovoto evapora. Più piccolo del coefficiente di un grande lago
-(che è ~0.7-0.8) perché il sottovoto è poco profondo e di area
-limitata. Sensibile alla copertura: un sottovoto sotto il vaso è in
-ombra parziale (la chioma della pianta lo copre), un sottovoto vuoto
+sottovaso evapora. Più piccolo del coefficiente di un grande lago
+(che è ~0.7-0.8) perché il sottovaso è poco profondo e di area
+limitata. Sensibile alla copertura: un sottovaso sotto il vaso è in
+ombra parziale (la chioma della pianta lo copre), un sottovaso vuoto
 e direttamente al sole evapora di più.
 """
 
@@ -101,7 +101,7 @@ def capillary_transfer(
     Parametri
     ---------
     saucer_water_mm : float
-        Acqua attualmente nel sottovoto, in mm-equivalenti sull'area
+        Acqua attualmente nel sottovaso, in mm-equivalenti sull'area
         del vaso. Deve essere ≥ 0.
     deficit_mm : float
         Differenza FC − state corrente del substrato del vaso, in mm.
@@ -117,14 +117,14 @@ def capillary_transfer(
 
     Esempi
     ------
-    Substrato a FC, sottovoto pieno: nessun trasferimento.
+    Substrato a FC, sottovaso pieno: nessun trasferimento.
         capillary_transfer(10.0, 0.0)  # → 0.0
 
-    Substrato 20 mm sotto FC, sottovoto con 5 mm: il modello vorrebbe
-    trasferire 8 mm (40% di 20), ma il sottovoto ne ha solo 5.
+    Substrato 20 mm sotto FC, sottovaso con 5 mm: il modello vorrebbe
+    trasferire 8 mm (40% di 20), ma il sottovaso ne ha solo 5.
         capillary_transfer(5.0, 20.0)  # → 5.0
 
-    Substrato 10 mm sotto FC, sottovoto con 100 mm: trasferisce 4 mm.
+    Substrato 10 mm sotto FC, sottovaso con 100 mm: trasferisce 4 mm.
         capillary_transfer(100.0, 10.0)  # → 4.0
     """
     if saucer_water_mm < 0:
@@ -151,13 +151,13 @@ def saucer_evaporation(
     Evaporazione giornaliera dell'acqua presente nel sottovaso, in mm.
 
     Modellata come frazione di ET₀, limitata dall'acqua disponibile
-    (un sottovoto vuoto evapora zero, qualunque sia la domanda
+    (un sottovaso vuoto evapora zero, qualunque sia la domanda
     atmosferica).
 
     Parametri
     ---------
     saucer_water_mm : float
-        Acqua attualmente nel sottovoto, in mm. Deve essere ≥ 0.
+        Acqua attualmente nel sottovaso, in mm. Deve essere ≥ 0.
     et_0_mm : float
         Evapotraspirazione di riferimento del giorno, in mm.
     coef : float, opzionale
