@@ -108,7 +108,7 @@ clampato oltre (`salinity_factor`). La semi-ampiezza `h` non viene
 dal range ma dalla pendenza `EC_STRESS_SLOPE_PCT_PER_MSCM`: è la
 distanza sopra il massimo alla quale la rampa, che perde quella
 percentuale per ogni mS/cm, tocca il pavimento — `h = (1 − Kn_min) ×
-100 / pendenza`, circa 5.8 mS/cm con i default. Il minimo del range
+100 / pendenza`, circa 4.2 mS/cm con i default. Il minimo del range
 non entra nel fattore: serve alle allerte di fertirrigazione.
 
          1.0  ─────────────────────┐
@@ -123,10 +123,33 @@ non entra nel fattore: serve alle allerte di fertirrigazione.
               0         a          b      b+h
 
 Il Kn è questo fattore e basta; il suo pavimento è `KN_MIN_DEFAULT`
-= 0.3. `triangular_factor` — la versione bilaterale, con due rampe e
+= 0.5. `triangular_factor` — la versione bilaterale, con due rampe e
 un plateau — resta nel modulo come funzione generica: era la forma
 del fattore pH, e serve a chi voglia modellare una grandezza che fa
 male da entrambi i lati.
+
+Su quale EC, e i limiti rispetto a FAO-56 (2026-12-03)
+------------------------------------------------------
+
+Il Kn si calcola sull'EC **riportata alla capacità di campo**
+(`Pot.ec_at_field_capacity_mscm`), non su quella del momento. Le
+soglie sono PourThru, misurate a vaso pieno; l'EC del momento sale
+con l'asciugamento, e confrontarla con quelle soglie faceva scattare
+lo stress per il secco. Contati sui vasi veri di The Pot il 3
+dicembre 2026: nessuno sopra 1,3 mS/cm a capacità di campo, due oltre
+2,0 con l'EC del momento, uno dei due col minor carico di sali della
+casa. Dettagli e alternative in `docs/proposta_salinita.md`.
+
+Restano due condizioni di FAO-56 (cap. 8, pp. 201–203) che questo
+modulo non rispetta, e lo dichiara:
+
+- le eq. 91 e 92 descrivono un effetto su settimane o mesi, «not
+  expected to be accurate for predicting ETc for specific days»: qui
+  il fattore si applica a ogni passo. Con l'EC a capacità di campo
+  varia però solo quando i sali entrano o escono;
+- il fattore salino va applicato solo con la forma duale, sul Kcb,
+  perché l'evaporazione dalla superficie non ne risente: nel
+  coefficiente singolo qui moltiplica tutto il Kc.
 
 Filosofia di disabilitazione
 ----------------------------
@@ -146,11 +169,12 @@ if TYPE_CHECKING:
     # Solo per le annotazioni: `domain.species` importa da `science`, non il contrario.
     from fitosim.domain.species import Species
 
-# Valore minimo del fattore EC, raggiunto in stress salino completo
-# (EC molto sopra il range). Corrisponde al valore di letteratura per
-# stress salino acuto: la pianta riduce la traspirazione del 70%
-# rispetto alla condizione ottimale. È anche il default di `kn_min`
-# per `triangular_factor`.
+# Valore minimo del fattore EC. È il limite di validità che FAO-56 dà
+# alla sua relazione lineare (cap. 8, p. 203): le eq. 91 e 92 vanno
+# usate fino a ECe = soglia + 50/b, cioè fino a una riduzione di
+# 0,5/Ky, che con Ky ≈ 1 è Ks = 0,5. Sotto, la retta non ha una fonte.
+# Fino al 2026-12-03 valeva 0.3, senza una fonte (K2). È anche il
+# default di `kn_min` per `triangular_factor`.
 #
 # Quando in futuro la calibrazione contro i dati reali del sensore ATO
 # mostrasse che un Kn_min specifico per specie produce simulazioni più
@@ -158,7 +182,7 @@ if TYPE_CHECKING:
 # stress di altre), aggiungeremo un parametro opzionale `kn_min` a
 # `Species` che ha la precedenza su questa costante. Per ora il valore
 # globale è il default per tutte le specie.
-KN_MIN_DEFAULT = 0.3
+KN_MIN_DEFAULT = 0.5
 
 
 # Pendenza della rampa di stress salino: percentuale di ET persa per
@@ -173,7 +197,7 @@ KN_MIN_DEFAULT = 0.3
 # la stessa pendenza vale 6-11 %/(mS/cm). 12 è un default prudente,
 # dalla parte delle specie sensibili: le ornamentali in vaso lo sono
 # più delle ortive di pieno campo della tabella. Con KN_MIN_DEFAULT il
-# pavimento si tocca a (1 − 0.3) × 100 / 12 ≈ 5.8 mS/cm sopra il
+# pavimento si tocca a (1 − 0.5) × 100 / 12 ≈ 4.2 mS/cm sopra il
 # massimo.
 #
 # Dal 2026-09-20 (A4) è il ripiego: la specie può portare la sua
@@ -252,7 +276,7 @@ def triangular_factor(
         `kn_min`. Deve essere strettamente positiva.
     kn_min : float, opzionale
         Valore minimo del fattore in stress completo. Default
-        `KN_MIN_DEFAULT = 0.3`. Deve stare in (0, 1].
+        `KN_MIN_DEFAULT = 0.5`. Deve stare in (0, 1].
 
     Ritorna
     -------
@@ -274,10 +298,10 @@ def triangular_factor(
         1.0
         >>> triangular_factor(current=5.0, optimal_min=6.0,
         ...                   optimal_max=7.0, half_width=2.0)
-        0.65         # rampa sinistra: -1.0 dal min, → 50% nella rampa
+        0.75         # rampa sinistra: -1.0 dal min, → 50% nella rampa
         >>> triangular_factor(current=4.0, optimal_min=6.0,
         ...                   optimal_max=7.0, half_width=2.0)
-        0.3          # clampato al minimo (= optimal_min - half_width)
+        0.5          # clampato al minimo (= optimal_min - half_width)
     """
     if optimal_min >= optimal_max:
         raise ValueError(
@@ -365,7 +389,7 @@ def salinity_factor(
         `kn_min`. Deve essere strettamente positiva.
     kn_min : float, opzionale
         Valore minimo del fattore in stress completo. Default
-        `KN_MIN_DEFAULT = 0.3`. Deve stare in (0, 1].
+        `KN_MIN_DEFAULT = 0.5`. Deve stare in (0, 1].
 
     Ritorna
     -------
@@ -381,16 +405,16 @@ def salinity_factor(
     --------
     Massimo 1.6 mS/cm, half_width 0.6 (numeri tondi per l'esempio:
     `nutritional_factor` deriva la semi-ampiezza dalla pendenza
-    `EC_STRESS_SLOPE_PCT_PER_MSCM`, circa 5.8 mS/cm), Kn_min default::
+    `EC_STRESS_SLOPE_PCT_PER_MSCM`, circa 4.2 mS/cm), Kn_min default::
 
         >>> salinity_factor(current=0.0, optimal_max=1.6, half_width=0.6)
         1.0          # substrato fresco senza concime: nessuna penalità
         >>> salinity_factor(current=1.3, optimal_max=1.6, half_width=0.6)
         1.0
         >>> salinity_factor(current=1.9, optimal_max=1.6, half_width=0.6)
-        0.65         # rampa: +0.3 dal max, → 50% nella rampa
+        0.75         # rampa: +0.3 dal max, → 50% nella rampa
         >>> salinity_factor(current=2.2, optimal_max=1.6, half_width=0.6)
-        0.3          # clampato al minimo (= optimal_max + half_width)
+        0.5          # clampato al minimo (= optimal_max + half_width)
     """
     if half_width <= 0:
         raise ValueError(
@@ -466,8 +490,8 @@ def nutritional_factor(
     Ritorna
     -------
     float
-        Kn in [KN_MIN_DEFAULT, 1.0]: 1.0 sotto e dentro il range, 0.3
-        a circa 5.8 mS/cm sopra il massimo, in mezzo la rampa.
+        Kn in [KN_MIN_DEFAULT, 1.0]: 1.0 sotto e dentro il range, 0.5
+        a circa 4.2 mS/cm sopra il massimo, in mezzo la rampa.
 
     Esempi
     --------

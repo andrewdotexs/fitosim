@@ -2,7 +2,21 @@ __fitosim — Status Report__
 
 *Stato dello sviluppo della libreria di simulazione FAO-56*
 
-*Maggio 2026 — Aggiornato a fine tappa 5 fascia 2 (chiusura fascia 2). In testa, gli aggiornamenti del 1° dicembre, del 25 novembre, del 24 novembre, del 6 novembre, del 5 novembre, del 30 ottobre, del 25 ottobre, del 21 ottobre, del 29, del 22 e del 20 settembre 2026; il corpo del documento è la fotografia di maggio, lasciata com'era.*
+*Maggio 2026 — Aggiornato a fine tappa 5 fascia 2 (chiusura fascia 2). In testa, gli aggiornamenti del 3 dicembre, del 1° dicembre, del 25 novembre, del 24 novembre, del 6 novembre, del 5 novembre, del 30 ottobre, del 25 ottobre, del 21 ottobre, del 29, del 22 e del 20 settembre 2026; il corpo del documento è la fotografia di maggio, lasciata com'era.*
+
+# Aggiornamento al 3 dicembre 2026 — il Kn guarda il sale, non il secco
+
+**Il fattore salino usa l'EC riportata alla capacità di campo** (3 dicembre, versione 0.48.0; proposta e decisione in `docs/proposta_salinita.md`). Rileggendo la FAO-56 per confrontarla con un libro divulgativo sono emerse le condizioni che la fonte pone alle sue equazioni sulla salinità, e che il modulo non rispettava. La più pesante: le soglie del catalogo sono EC PourThru, misurate a vaso pieno, e il Kn le confrontava con l'EC del momento, che sale mentre il vaso si asciuga. Lo stress scattava per il secco. Ora il Kn usa i sali del vaso sull'acqua a capacità di campo (`Pot.ec_at_field_capacity_mscm`), e cambia solo quando i sali entrano o escono. `Pot.ec_substrate_mscm` resta l'EC del momento, quella della sonda e delle allerte.
+
+**Il pavimento passa da 0,3 a 0,5**: è il limite di validità che la FAO-56 dà alla sua retta (soglia + 50/b). Lo 0,3 non aveva una fonte.
+
+**Sui vasi veri cambia poco, ed è un bene saperlo.** Contato sul database di produzione: diciassette vasi su diciotto hanno Kn = 1, uno 0,98, e nessuno supera 1,3 mS/cm a capacità di campo. Nello stesso giro si è visto che la forma duale in produzione non si accende mai: il catalogo non ha né i Kcb né REW e TEW. La proposta sulla superficie esposta (`docs/proposta_few.md`) è scritta e decisa, ma corregge un ramo che nessun vaso percorre, e aspetta.
+
+**Le citazioni.** Undici righe citavano un'equazione della FAO-56 col numero sbagliato: lo scalamento del Kcb con la copertura è la 98 e non la 76, lo stress salino è la 91 e non la 83. Corrette, senza toccare i calcoli.
+
+**Quello che resta dichiarato**: il Kn si applica a ogni passo e, nel coefficiente singolo, a tutto il Kc; la FAO-56 lo vuole stagionale e solo sul Kcb. Le allerte sull'EC usano ancora l'EC del momento: da guardare.
+
+**I numeri.** 1 173 test (7 nuovi, 6 con il valore atteso aggiornato per il pavimento).
 
 # Aggiornamento al 1° dicembre 2026 — il sottovaso è un serbatoio vero
 

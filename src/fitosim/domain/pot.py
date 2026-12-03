@@ -1106,6 +1106,29 @@ class Pot:
         return self.state_mm * self.surface_area_m2
 
     @property
+    def ec_at_field_capacity_mscm(self) -> float:
+        """
+        L'EC che la soluzione avrebbe con i sali del vaso sciolti
+        nell'acqua a capacità di campo, in mS/cm: `salt_mass_meq /
+        fc_water_volume_l / 10`.
+
+        È la grandezza che il Kn confronta col massimo della specie
+        (K1, 2026-12-03). Le soglie del catalogo sono EC PourThru, cioè
+        misurate su un vaso annaffiato a fondo e sgocciolato: a
+        capacità di contenitore. `ec_substrate_mscm` è invece l'EC del
+        momento, che sale mentre il vaso si asciuga senza che sia
+        entrato un grammo di sale: confrontarla con quelle soglie
+        faceva scattare lo stress per il secco, non per il sale. Questa
+        cambia solo quando i sali entrano o escono, ed è il segnale
+        lento che FAO-56 chiede (cap. 8: la variazione dell'EC fra due
+        irrigazioni non è un fattore di riduzione dell'ET).
+        """
+        litres = self.fc_water_volume_l
+        if litres <= 0:
+            return 0.0
+        return self.salt_mass_meq / litres / 10.0
+
+    @property
     def ec_substrate_mscm(self) -> float:
         """
         Conducibilità elettrica della soluzione interstiziale del
@@ -1537,7 +1560,8 @@ class Pot:
         Coefficiente nutrizionale Kn dello stato chimico corrente.
 
         Calcolato da `science.nutrition.nutritional_factor` a partire
-        dall'EC corrente del substrato e dal massimo del range della
+        dall'EC del substrato riportata alla capacità di campo
+        (`ec_at_field_capacity_mscm`, K1) e dal massimo del range della
         specie. Il pH non entra (A3, 2026-09-20): è uno stato
         modellato, non misurato, e agisce sulla crescita in settimane,
         non sulla traspirazione del giorno — resta nelle allerte. Vale
@@ -1549,7 +1573,7 @@ class Pot:
         from fitosim.science.nutrition import nutritional_factor
         return nutritional_factor(
             species=self.species,
-            ec_substrate_mscm=self.ec_substrate_mscm,
+            ec_substrate_mscm=self.ec_at_field_capacity_mscm,
         )
 
     def current_et_c(self, et_0_mm: float, current_date: date) -> float:

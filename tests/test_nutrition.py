@@ -118,23 +118,23 @@ class TestTriangularFactor(unittest.TestCase):
 
     def test_left_ramp_at_midpoint(self):
         # A metà rampa sinistra (x = a - h/2 = 0.7), il fattore è a
-        # metà strada tra m e 1: 0.3 + 0.5 × (1 - 0.3) = 0.65.
+        # metà strada tra m e 1: 0.5 + 0.5 × (1 - 0.5) = 0.75.
         x = self.a - self.h / 2.0
         f = triangular_factor(
             current=x, optimal_min=self.a,
             optimal_max=self.b, half_width=self.h,
         )
-        self.assertAlmostEqual(f, 0.65, places=9)
+        self.assertAlmostEqual(f, 0.75, places=9)
 
     def test_left_ramp_quarter(self):
         # A un quarto della rampa (x = a - 3h/4 = 0.55), siamo a 25%
-        # della rampa: 0.3 + 0.25 × 0.7 = 0.475.
+        # della rampa: 0.5 + 0.25 × 0.5 = 0.625.
         x = self.a - 3.0 * self.h / 4.0
         f = triangular_factor(
             current=x, optimal_min=self.a,
             optimal_max=self.b, half_width=self.h,
         )
-        self.assertAlmostEqual(f, 0.475, places=9)
+        self.assertAlmostEqual(f, 0.625, places=9)
 
     def test_left_ramp_at_inner_boundary(self):
         # Esattamente al limite del range (x = a), siamo nel plateau:
@@ -148,14 +148,14 @@ class TestTriangularFactor(unittest.TestCase):
     # ----- Rampa destra -----
 
     def test_right_ramp_at_midpoint(self):
-        # A metà rampa destra (x = b + h/2 = 1.9), il fattore è 0.65
+        # A metà rampa destra (x = b + h/2 = 1.9), il fattore è 0.75
         # (simmetrico alla rampa sinistra).
         x = self.b + self.h / 2.0
         f = triangular_factor(
             current=x, optimal_min=self.a,
             optimal_max=self.b, half_width=self.h,
         )
-        self.assertAlmostEqual(f, 0.65, places=9)
+        self.assertAlmostEqual(f, 0.75, places=9)
 
     def test_right_ramp_quarter(self):
         x = self.b + self.h / 4.0
@@ -163,8 +163,8 @@ class TestTriangularFactor(unittest.TestCase):
             current=x, optimal_min=self.a,
             optimal_max=self.b, half_width=self.h,
         )
-        # A 25% nella rampa: 1 - 0.25 × (1 - 0.3) = 0.825
-        self.assertAlmostEqual(f, 0.825, places=9)
+        # A 25% nella rampa: 1 - 0.25 × (1 - 0.5) = 0.875
+        self.assertAlmostEqual(f, 0.875, places=9)
 
     # ----- Plateau esterni clampati -----
 
@@ -239,13 +239,13 @@ class TestSalinityFactor(unittest.TestCase):
     # ----- Rampa sopra il massimo -----
 
     def test_ramp_at_midpoint(self):
-        # A metà rampa (x = b + h/2 = 1.9): 1 - 0.5 × 0.7 = 0.65,
+        # A metà rampa (x = b + h/2 = 1.9): 1 - 0.5 × 0.5 = 0.75,
         # lo stesso valore della rampa destra di triangular_factor.
-        self.assertAlmostEqual(self._f(self.b + self.h / 2.0), 0.65, places=9)
+        self.assertAlmostEqual(self._f(self.b + self.h / 2.0), 0.75, places=9)
 
     def test_ramp_quarter(self):
-        # A un quarto della rampa: 1 - 0.25 × 0.7 = 0.825.
-        self.assertAlmostEqual(self._f(self.b + self.h / 4.0), 0.825, places=9)
+        # A un quarto della rampa: 1 - 0.25 × 0.5 = 0.875.
+        self.assertAlmostEqual(self._f(self.b + self.h / 4.0), 0.875, places=9)
 
     def test_ramp_matches_triangular_right_side(self):
         # Sopra il massimo le due funzioni coincidono punto per punto.
