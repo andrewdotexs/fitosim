@@ -9,7 +9,7 @@ da trenta centimetri). In tutti e due i casi il consumo per unità di
 superficie del vaso non è quello della tabella.
 
 Il capitolo 9 di FAO-56 tratta proprio questo — colture con copertura
-parziale o "non pristine" — e propone (eq. 76) di scalare il Kcb con la
+parziale o "non pristine" — e propone (eq. 98) di scalare il Kcb con la
 frazione coperta ``fc`` e l'altezza della pianta ``h``:
 
     Kcb = Kc_min + (Kcb_full − Kc_min) · min(1, 2·fc, fc^(1/(1+h)))
@@ -37,7 +37,7 @@ import math
 # non la chioma: il tetto tiene il modello dentro il suo dominio.
 COVER_CAP = 2.5
 
-# Kc minimo del suolo nudo bagnato (FAO-56 cap. 9 consiglia 0.15–0.20):
+# Kc minimo del suolo nudo asciutto (FAO-56 cap. 9 consiglia 0.15–0.20):
 # è lo stesso pavimento evaporativo di `species.KC_BARE_SOIL_FLOOR`.
 KC_MIN_DEFAULT = 0.20
 
@@ -65,7 +65,7 @@ def cover_factor(fc: float, height_m: float | None = None) -> float:
     """
     Il fattore che scala la traspirazione per la copertura ``fc``.
 
-    Sotto la copertura piena è FAO-56 eq. 76, senza il termine Kc_min
+    Sotto la copertura piena è FAO-56 eq. 98, senza il termine Kc_min
     (che dipende da chi chiama: ``kcb_from_cover`` lo lascia a zero,
     ``kc_from_cover`` lo mette). Sopra, il rapporto fra le aree fino a
     ``COVER_CAP``. A ``fc = 1`` vale esattamente 1 da tutte e due le
@@ -110,7 +110,7 @@ def kc_from_cover(
     Nel single Kc l'evaporazione dal substrato sta dentro il Kc: sotto la
     copertura piena il Kc scende verso ``kc_min``, mai sotto, perché la
     superficie nuda evapora anche senza chioma (è la forma piena di eq.
-    76). Sopra, scala con le aree come il Kcb.
+    98). Sopra, scala con le aree come il Kcb.
     """
     if fc is None:
         return kc_full

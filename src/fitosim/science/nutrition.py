@@ -87,7 +87,7 @@ nutrienti, e la carenza agisce sulla crescita (meno foglie, meno
 chioma) su una scala di settimane, non sul consumo idrico del giorno.
 Per questo il fattore EC è **unilaterale**: penalizza solo l'eccesso
 di sali, e sotto il range vale 1.0. È la stessa forma del
-coefficiente di stress salino di FAO-56 (cap. 8, eq. 83, da
+coefficiente di stress salino di FAO-56 (cap. 8, eq. 91, da
 Maas-Hoffman): Ks = 1 fino alla soglia di EC, poi decrescita lineare.
 FAO-56 tratta la fertilità ridotta per altra via, come chioma ridotta
 (Kcb più basso), cioè come effetto di crescita e non come
@@ -163,7 +163,7 @@ KN_MIN_DEFAULT = 0.3
 
 # Pendenza della rampa di stress salino: percentuale di ET persa per
 # ogni mS/cm di EC della soluzione del substrato oltre il massimo del
-# range ottimale della specie. È il `b / Ky` di FAO-56 eq. 83.
+# range ottimale della specie. È il `b / Ky` di FAO-56 eq. 91.
 #
 # FAO-56 tab. 23 (Maas-Hoffman) dà, in %/(dS/m) di ECe: pomodoro 9.9,
 # lattuga 13, cipolla 16, fagiolo 19, fragola 33; con Ky ≈ 1-1.15 la
@@ -341,7 +341,7 @@ def salinity_factor(
     soluzione povera di sali non ostacola l'assorbimento d'acqua: la
     carenza nutrizionale è un segnale per la fertirrigazione (allerte
     `ec_too_low` e `fertilization_due`), non un termine dell'ET. Vedi
-    la docstring del modulo per la motivazione e FAO-56 cap. 8, eq. 83
+    la docstring del modulo per la motivazione e FAO-56 cap. 8, eq. 91
     per la forma.
 
     Forma matematica completa
@@ -440,7 +440,7 @@ def nutritional_factor(
     La rampa parte da `ec_optimal_max_mscm` e perde per ogni mS/cm
     oltre la pendenza della specie (`ec_stress_slope_pct_per_mscm`,
     A4) o, se la specie non la dichiara,
-    `EC_STRESS_SLOPE_PCT_PER_MSCM` per cento di ET (FAO-56 eq. 83,
+    `EC_STRESS_SLOPE_PCT_PER_MSCM` per cento di ET (FAO-56 eq. 91,
     vedi la costante per la derivazione); la semi-ampiezza passata a
     `salinity_factor` è la distanza alla quale quella pendenza tocca
     `KN_MIN_DEFAULT`. Il minimo del range non entra nel calcolo.

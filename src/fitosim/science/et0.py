@@ -172,8 +172,10 @@ def actual_vapor_pressure(
     grande) tira via vapore dalla foglia rapidamente; aria satura
     (deficit zero) blocca l'evaporazione.
 
-    Formula (FAO-56 equazione 19): per umidità relativa fornita come
-    valore singolo medio giornaliero,
+    Formula (FAO-56 equazione 54, la forma a una temperatura sola
+    che la FAO dà per i passi orari; la 19, giornaliera sugli
+    estremi, è `actual_vapor_pressure_from_mean`): per un'umidità
+    relativa e una temperatura dello stesso momento,
 
         ea = (RH / 100) × es(T)
 
@@ -1190,7 +1192,7 @@ def soil_heat_flux_interval(net_radiation_mj: float, daytime: bool) -> float:
 
     Di giorno il suolo sotto un prato assorbe circa un decimo della
     radiazione netta; di notte, con R_n negativa, ne restituisce la
-    metà. La regola è FAO-56 cap. 4 per i passi orari «o più brevi»;
+    metà. La regola è FAO-56 eq. 45–46 per i passi orari «o più brevi»;
     qui la usiamo per qualunque blocco, classificato diurno o notturno
     da chi lo chiama (di norma: il sole sopra l'orizzonte per almeno
     metà del blocco, vedi `radiation.daylight_fraction`).

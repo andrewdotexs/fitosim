@@ -1044,7 +1044,7 @@ class Pot:
     def cover_height_m(self) -> float | None:
         """
         L'altezza che entra nell'esponente della copertura (FAO-56 eq.
-        76): la chioma se misurata, altrimenti la pianta, altrimenti
+        98): la chioma se misurata, altrimenti la pianta, altrimenti
         l'altezza colturale della specie.
         """
         if self.canopy_height_m is not None:
@@ -1471,7 +1471,8 @@ class Pot:
 
         dove Ks e Kn modulano solo Kcb: sono stress della pianta (idrico
         il primo, salino il secondo) e riducono la sua traspirazione,
-        come in FAO-56 eq. 84 dove il Ks salino moltiplica il Kcb. Ke ha
+        come in FAO-56 eq. 80, dove Ks moltiplica il Kcb (quello salino è
+        l'eq. 91). Ke ha
         già Kr, che modula la disponibilità della superficie, e non
         risente dello stato chimico: la pressione di vapore di una
         soluzione a qualche mS/cm è quella dell'acqua pura a meno di

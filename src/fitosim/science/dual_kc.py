@@ -71,9 +71,9 @@ Una volta noto Kr, FAO-56 eq. 71 calcola Ke con un cap a Kcmax:
 dove:
   Kcmax = limite superiore di Kc + Ke imposto dalla disponibilità
       energetica. FAO-56 eq. 72: Kcmax ≈ max(1.2 + correzioni meteo,
-      Kcb + 0.05). Per i vasi domestici semplifichiamo a Kcmax = Kcb
-      + 0.05 (l'effetto correzioni meteo è di seconda grandezza
-      rispetto agli altri rumori del modello).
+      Kcb + 0.05). Per i vasi domestici semplifichiamo a Kcmax =
+      max(1.20, Kcb + 0.05), senza le correzioni meteo (di seconda
+      grandezza rispetto agli altri rumori del modello).
 
   few = fraction of soil that is both exposed and wetted. Per le
       colture di campo dipende dalla geometria delle file e degli
@@ -341,12 +341,13 @@ def update_de(
 
     Note
     ----
-    La formula completa di FAO-56 eq. 77 include anche il drenaggio
-    verticale dello strato superficiale e la frazione di pioggia
-    intercettata dalle foglie. Per i vasi domestici questi termini
-    sono trascurabili (la profondità Ze è piccola e la chioma è
-    poco interceptante in vaso); semplifichiamo accettando un
-    errore < 5%.
+    La formula completa di FAO-56 eq. 77 ha anche il ruscellamento
+    (RO), la divisione dell'irrigazione per fw e dell'evaporazione
+    per few, la traspirazione dallo strato superficiale (Tew) e la
+    percolazione sotto lo strato (DPe). Qui non ci sono: fw e few
+    valgono 1 e Tew è posta a zero. Non è una semplificazione
+    misurata: la FAO stessa dice che Tew non è trascurabile con
+    radici sotto 0,5–0,6 m, che è il caso di un vaso.
     """
     if de_mm_previous < 0:
         raise ValueError(

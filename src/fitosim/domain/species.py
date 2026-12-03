@@ -212,7 +212,7 @@ class Species:
         Quando l'EC del substrato è dentro o sotto questo intervallo,
         il coefficiente nutrizionale Kn vale 1.0; scende sotto 1.0
         solo sopra il massimo (stress osmotico), con la pendenza di
-        FAO-56 eq. 83 (`EC_STRESS_SLOPE_PCT_PER_MSCM`). Il minimo non
+        FAO-56 eq. 91 (`EC_STRESS_SLOPE_PCT_PER_MSCM`). Il minimo non
         entra nel Kn: serve alle allerte di fertirrigazione. Tutti e
         quattro i parametri chimici (i due EC e i due pH) devono
         essere specificati insieme o nessuno.
@@ -226,7 +226,7 @@ class Species:
         Pendenza della rampa di stress salino della specie: percentuale
         di ET persa per ogni mS/cm di EC della soluzione del substrato
         sopra `ec_optimal_max_mscm` (A4, 2026-09-20). È il `b / Ky` di
-        FAO-56 eq. 83, con `b` dalla tab. 23 (Maas-Hoffman) e la
+        FAO-56 eq. 91, con `b` dalla tab. 23 (Maas-Hoffman) e la
         divisione per 1.5 fra estratto saturo e PourThru: pomodoro
         6.3, lattuga 8.7, arancio 10.7, pesco 14, fragola 22. Quando è
         None vale `nutrition.EC_STRESS_SLOPE_PCT_PER_MSCM` (12, il
@@ -846,7 +846,7 @@ def fao56_stage_from_growth_stages(
 # **Dormienza**: la pianta è senza foglie o ferma (un acero, un'ortensia,
 # una succulenta in riposo invernale). La traspirazione è zero e resta
 # l'evaporazione dal substrato: il Kc è quello del suolo nudo. FAO-56 lo
-# dice per la stagione non vegetativa (cap. 6: il Kc di un suolo senza
+# dice per la stagione non vegetativa (cap. 11: il Kc di un suolo senza
 # vegetazione è il Kc ini del suolo nudo, fig. 29, che con ET₀ sotto 1
 # mm/giorno e bagnature ogni 10–20 giorni vale 0,2–0,4) e lo quantifica
 # come `Kc min` = 0,15–0,20, il minimo per suolo nudo asciutto (eq. 76).
@@ -1038,7 +1038,7 @@ def actual_et_c(
 #
 # Cinque specie rappresentative dei regimi agronomici più comuni nel
 # giardinaggio domestico italiano. I valori di Kc sono tratti da FAO-56
-# Tabella 12 (colture orticole) e Tabella 17 (colture arboree); le
+# Tabella 12 (il Kc singolo) e Tabella 17 (il Kcb basale); le
 # frazioni di deplezione da FAO-56 Tabella 22. Per il rosmarino, non
 # coperto direttamente da FAO-56, i valori sono stimati dalla letteratura
 # mediterranea su erbe aromatiche xerofite.
